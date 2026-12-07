@@ -9,6 +9,7 @@ if (!admin.apps.length) {
 }
 
 const TOPIC = "all_users";
+const FCM_CHANNEL_ID = "fcm_default";
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -34,7 +35,15 @@ module.exports = async (req, res) => {
     const id = await admin.messaging().send({
       topic: TOPIC,
       notification: { title: String(title).slice(0, 100), body: String(body).slice(0, 500) },
-      android: { priority: "high" },
+      android: {
+        priority: "high",
+        // Keep the message for up to 28 days (the FCM maximum) so a phone that is offline or switched off
+        // still receives it as soon as it is back online. No collapseKey: every notification is kept
+        // (FCM stores up to 100 pending messages per device), none replaces another.
+        ttl: 28 * 24 * 60 * 60 * 1000,
+        notification: { channelId: FCM_CHANNEL_ID },   // must match AppNotifications.FCM_CHANNEL_ID in the app
+      },
+      data: { type: "announcement", sentAt: String(Date.now()) },
     });
 
     return res.status(200).json({ ok: true, id });
