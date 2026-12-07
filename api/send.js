@@ -9,7 +9,7 @@ if (!admin.apps.length) {
 }
 
 const TOPIC = "all_users";
-const FCM_CHANNEL_ID = "push_announcements_v2";   // must match AppNotifications.FCM_CHANNEL_ID in the app
+const FCM_CHANNEL_ID = "fcm_default";   // must match AppNotifications.FCM_CHANNEL_ID in the CongSchedy app (main)
 const TTL_MS = 28 * 24 * 60 * 60 * 1000;          // FCM maximum: 28 days
 const RETRYABLE = new Set([
   "messaging/internal-error", "messaging/server-unavailable", "messaging/message-rate-exceeded",
